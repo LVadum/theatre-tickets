@@ -1,0 +1,2 @@
+package ua.ntu.theatre.model;
+public record Play(long id, String title, String author, String genre, String description, int durationMinutes, int ageLimit, boolean active) {public long getId(){return id;}public String getTitle(){return title;}public String getAuthor(){return author;}public String getGenre(){return genre;}public String getDescription(){return description;}public int getDurationMinutes(){return durationMinutes;}public int getAgeLimit(){return ageLimit;}public boolean isActive(){return active;}}

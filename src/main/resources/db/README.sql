@@ -1,0 +1,4 @@
+-- Виконайте schema.sql у MySQL Workbench або командою:
+-- mysql -u root -p < src/main/resources/db/schema.sql
+-- Для локального навчального середовища налаштуйте користувача через системні
+-- властивості APP_DB_URL, APP_DB_USER, APP_DB_PASSWORD (див. README.md).

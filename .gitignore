@@ -1,0 +1,33 @@
+# Build output
+target/
+
+# Eclipse
+.project
+.classpath
+.settings/
+.metadata/
+.factorypath
+.apt_generated/
+.springBeans
+
+# Other IDEs
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+*.swp
+
+# Logs
+*.log
+
+# Secrets and local config
+.env
+.env.*
+*.env
+*.pem
+*.key
+*.p12
+*.jks
+application-local.*
+local.properties

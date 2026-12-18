@@ -1,0 +1,3 @@
+package ua.ntu.theatre.web;
+import jakarta.servlet.annotation.WebServlet;import jakarta.servlet.http.*;import ua.ntu.theatre.dao.TicketDao;import ua.ntu.theatre.model.User;import java.io.IOException;
+@WebServlet("/account/tickets") public class TicketsServlet extends BaseServlet{private final TicketDao dao=new TicketDao();protected void doGet(HttpServletRequest r,HttpServletResponse s)throws IOException,jakarta.servlet.ServletException{try{User u=(User)r.getSession().getAttribute("user");r.setAttribute("tickets",dao.mine(u.id()));r.setAttribute("success",take(r,"success"));view(r,s,"tickets");}catch(Exception e){fail(r,s,e);}}}

@@ -1,0 +1,12 @@
+package ua.ntu.theatre.dao;
+import ua.ntu.theatre.config.Db; import ua.ntu.theatre.model.Play;
+import java.sql.*; import java.util.*;
+public class PlayDao {
+ private Play map(ResultSet r)throws SQLException{return new Play(r.getLong("id"),r.getString("title"),r.getString("author"),r.getString("genre"),r.getString("description"),r.getInt("duration_minutes"),r.getInt("age_limit"),r.getBoolean("is_active"));}
+ public List<Play> search(String q)throws SQLException{String sql="SELECT * FROM play WHERE is_active=1 AND (?='' OR title LIKE ? OR author LIKE ? OR genre LIKE ?) ORDER BY title";try(Connection c=Db.dataSource().getConnection();PreparedStatement p=c.prepareStatement(sql)){String x=q==null?"":q.trim();p.setString(1,x);p.setString(2,"%"+x+"%");p.setString(3,"%"+x+"%");p.setString(4,"%"+x+"%");try(ResultSet r=p.executeQuery()){List<Play> a=new ArrayList<>();while(r.next())a.add(map(r));return a;}}}
+ public List<Play> all()throws SQLException{try(Connection c=Db.dataSource().getConnection();PreparedStatement p=c.prepareStatement("SELECT * FROM play ORDER BY id DESC");ResultSet r=p.executeQuery()){List<Play>a=new ArrayList<>();while(r.next())a.add(map(r));return a;}}
+ public Optional<Play> find(long id)throws SQLException{try(Connection c=Db.dataSource().getConnection();PreparedStatement p=c.prepareStatement("SELECT * FROM play WHERE id=?")){p.setLong(1,id);try(ResultSet r=p.executeQuery()){return r.next()?Optional.of(map(r)):Optional.empty();}}}
+ public void save(Play x)throws SQLException{if(x.id()==0){String q="INSERT INTO play(title,author,genre,description,duration_minutes,age_limit,is_active) VALUES(?,?,?,?,?,?,?)";try(Connection c=Db.dataSource().getConnection();PreparedStatement p=c.prepareStatement(q)){bind(p,x);p.executeUpdate();}}else{String q="UPDATE play SET title=?,author=?,genre=?,description=?,duration_minutes=?,age_limit=?,is_active=? WHERE id=?";try(Connection c=Db.dataSource().getConnection();PreparedStatement p=c.prepareStatement(q)){bind(p,x);p.setLong(8,x.id());p.executeUpdate();}}}
+ private void bind(PreparedStatement p,Play x)throws SQLException{p.setString(1,x.title());p.setString(2,x.author());p.setString(3,x.genre());p.setString(4,x.description());p.setInt(5,x.durationMinutes());p.setInt(6,x.ageLimit());p.setBoolean(7,x.active());}
+ public void delete(long id)throws SQLException{try(Connection c=Db.dataSource().getConnection();PreparedStatement p=c.prepareStatement("DELETE FROM play WHERE id=?")){p.setLong(1,id);p.executeUpdate();}}
+}

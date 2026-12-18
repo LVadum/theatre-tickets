@@ -1,0 +1,9 @@
+package ua.ntu.theatre.dao;
+import ua.ntu.theatre.config.Db;import ua.ntu.theatre.model.Ticket;import java.sql.*;import java.util.*;
+public class TicketDao {
+ public void book(long show,long seat,long user)throws SQLException{String q="INSERT INTO ticket(showtime_id,seat_id,buyer_id,price,status) SELECT st.id,s.id,?,st.base_price,'RESERVED' FROM showtime st JOIN seat s ON s.hall_id=st.hall_id WHERE st.id=? AND s.id=? AND st.status='SCHEDULED' AND st.starts_at>NOW()";try(Connection c=Db.dataSource().getConnection();PreparedStatement p=c.prepareStatement(q)){p.setLong(1,user);p.setLong(2,show);p.setLong(3,seat);if(p.executeUpdate()!=1)throw new SQLException("Сеанс або місце недоступні.");}}
+ public List<Ticket> mine(long user)throws SQLException{return list("WHERE t.buyer_id=? ORDER BY t.booked_at DESC",user);}
+ public List<Ticket> all()throws SQLException{return list("ORDER BY t.booked_at DESC",null);}
+ private List<Ticket> list(String tail,Long user)throws SQLException{String q="SELECT t.id,p.title,st.starts_at,h.name hall_name,s.row_no,s.seat_no,t.price,t.status FROM ticket t JOIN showtime st ON st.id=t.showtime_id JOIN play p ON p.id=st.play_id JOIN hall h ON h.id=st.hall_id JOIN seat s ON s.id=t.seat_id "+tail;try(Connection c=Db.dataSource().getConnection();PreparedStatement p=c.prepareStatement(q)){if(user!=null)p.setLong(1,user);try(ResultSet r=p.executeQuery()){List<Ticket>a=new ArrayList<>();while(r.next())a.add(new Ticket(r.getLong(1),r.getString(2),r.getTimestamp(3).toLocalDateTime(),r.getString(4),r.getInt(5),r.getInt(6),r.getBigDecimal(7),r.getString(8)));return a;}}}
+ public void status(long id,String status)throws SQLException{try(Connection c=Db.dataSource().getConnection();PreparedStatement p=c.prepareStatement("UPDATE ticket SET status=? WHERE id=? AND status<>'CANCELLED'")){p.setString(1,status);p.setLong(2,id);p.executeUpdate();}}
+}
